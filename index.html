@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Complimentary Card Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@500&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@500;700;800&family=Sora:wght@400;600&display=swap">
+<style>
+:root {
+  /* Layout: the card sits on a 1 cm cutting-mat grid (left, sticky on desktop); details, look and print settings stack on the right. */
+  --bg: #ECEEF1;
+  --surface: #FFFFFF;
+  --field: #F5F6F8;
+  --ink: #14171C;
+  --muted: #5A626E;
+  --line: #D4D9DF;
+  --accent: #2B57D9;
+  --accent-ink: #FFFFFF;
+  --mat: #E1E5EA;
+  --grid: #CDD4DC;
+  --good: #1D7347;
+  --good-bg: #E1F1E8;
+  --warn: #9A5300;
+  --warn-bg: #FBEBD6;
+  --shadow: 0 1px 2px rgb(20 23 28 / .10), 0 18px 36px -14px rgb(20 23 28 / .38);
+  --g-bleed: #E5484D;
+  --g-trim: #0EA5C6;
+  --g-safe: #2FA36B;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui: "Geist", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1114; --surface: #171A1F; --field: #111418; --ink: #E8EBEF; --muted: #98A0AC;
+    --line: #2A3038; --accent: #8AA6FF; --accent-ink: #0F1114; --mat: #0B0D10; --grid: #1B2027;
+    --good: #66CF96; --good-bg: #13281D; --warn: #F2B460; --warn-bg: #2E2210;
+    --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 22px 40px -14px rgb(0 0 0 / .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1114; --surface: #171A1F; --field: #111418; --ink: #E8EBEF; --muted: #98A0AC;
+  --line: #2A3038; --accent: #8AA6FF; --accent-ink: #0F1114; --mat: #0B0D10; --grid: #1B2027;
+  --good: #66CF96; --good-bg: #13281D; --warn: #F2B460; --warn-bg: #2E2210;
+  --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 22px 40px -14px rgb(0 0 0 / .8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1220px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { margin-bottom: 20px; }
+h1 { font: 600 clamp(24px, 3.2vw, 32px)/1.1 var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.preview, .editor { display: grid; gap: 14px; min-width: 0; align-content: start; }
+@media (min-width: 940px) {
+  .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .preview { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+}
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.panel h2 { font: 600 12px/1.3 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+
+/* Controls */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; color: var(--muted); font-weight: 500; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.seg-opt { position: relative; }
+.seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.seg-opt span { display: block; padding: 6px 12px; border-radius: 7px; color: var(--muted); font-weight: 500; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.seg-opt input:checked + span { background: var(--ink); color: var(--surface); }
+.seg-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 13px; border-radius: 9px; font-weight: 500; font-size: 13px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.small { padding: 6px 10px; font-size: 12.5px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.confirm { border-color: var(--warn); color: var(--warn); }
+
+/* Stage: a cutting mat whose grid is drawn at 10 mm, the same scale as the card */
+.stage {
+  position: relative; border-radius: 16px; border: 1px solid var(--line);
+  background-color: var(--mat);
+  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: calc(var(--mm, 6px) * 10) calc(var(--mm, 6px) * 10);
+  background-position: center center;
+  padding: 36px 16px 46px; display: flex; justify-content: center; perspective: 1600px; overflow: hidden;
+}
+.flipper { position: relative; width: var(--cw, 320px); max-width: 100%; height: var(--ch, 183px); transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .75, .2, 1); cursor: pointer; border-radius: var(--radius, 0); }
+.flipper.flipped { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.face.back { transform: rotateY(180deg); }
+.face canvas { display: block; width: var(--cw, 320px); max-width: 100%; height: var(--ch, 183px); border-radius: var(--radius, 0); box-shadow: var(--shadow); }
+.face figcaption { display: none; }
+.stage.both { padding-bottom: 32px; }
+.stage.both .flipper { transform: none; height: auto; display: grid; gap: 18px; cursor: default; }
+.stage.both .face { position: relative; inset: auto; transform: none; }
+.stage.both .face figcaption { display: block; font: 500 11px var(--font-mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.stage.both .stage-hint { display: none; }
+.stage-hint { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 12px; color: var(--muted); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .flipper { transition: none; } }
+.flipper:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--muted); padding-inline: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { display: inline-block; width: 20px; }
+.legend .k-bleed i { height: 10px; background: var(--g-bleed); opacity: .45; border-radius: 2px; }
+.legend .k-trim i { border-top: 2px solid var(--g-trim); }
+.legend .k-safe i { border-top: 2px dashed var(--g-safe); }
+
+.spec { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; margin: 0; font: 12.5px/1.45 var(--font-mono); }
+.spec dt { color: var(--muted); }
+.spec dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.checks { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.checks li { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.checks li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.checks .good { background: var(--good-bg); color: var(--good); }
+.checks .warn { background: var(--warn-bg); color: var(--warn); }
+.checks .info { background: var(--field); color: var(--muted); }
+
+.export-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.status { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); min-height: 1.5em; }
+
+/* Editor */
+.note { margin: -4px 0 14px; font-size: 12.5px; color: var(--muted); }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.field { display: grid; gap: 5px; min-width: 0; align-content: start; }
+.field.full { grid-column: 1 / -1; }
+.field > span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.field input, .field select { width: 100%; min-width: 0; font-size: 14px; line-height: 1.3; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; }
+.field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+@media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+
+.themes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.theme-opt { position: relative; min-width: 0; }
+.theme-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.theme-opt label { display: grid; gap: 7px; padding: 6px 6px 8px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--surface); }
+.theme-opt canvas { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+.theme-opt span { font-size: 12.5px; font-weight: 500; text-align: center; }
+.theme-opt input:checked + label { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.theme-opt input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.accent-row { margin-top: 16px; }
+.swatch-input { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13.5px; }
+input[type="color"] { width: 38px; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); cursor: pointer; }
+.hex { font: 500 12.5px var(--font-mono); color: var(--muted); }
+.settings { display: grid; gap: 16px; }
+.check { display: inline-flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.tips { margin: 0; padding-left: 18px; display: grid; gap: 8px; max-width: 65ch; }
+.tips li::marker { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Complimentary Card Studio</h1>
+    <p class="lede">Edit your details, flip between front and back, then download print-ready files with 3&nbsp;mm bleed for the printer.</p>
+  </header>
+
+  <main class="layout">
+    <section class="preview" aria-label="Card preview">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Card view">
+          <button type="button" id="view-front" data-view="front">Front</button>
+          <button type="button" id="view-back" data-view="back">Back</button>
+          <button type="button" id="view-both" data-view="both">Both sides</button>
+        </div>
+        <button type="button" class="btn" id="flip-btn">Flip card</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="flipper" id="flipper" role="button" tabindex="0" aria-label="Flip card">
+          <figure class="face front"><figcaption>Front</figcaption><canvas id="c-front" role="img" aria-label="Card front"></canvas></figure>
+          <figure class="face back"><figcaption>Back</figcaption><canvas id="c-back" role="img" aria-label="Card back"></canvas></figure>
+        </div>
+        <p class="stage-hint">Click the card to flip it</p>
+      </div>
+
+      <div class="legend" id="legend" hidden>
+        <span class="k-bleed"><i></i>Bleed, trimmed off</span>
+        <span class="k-trim"><i></i>Trim line</span>
+        <span class="k-safe"><i></i>Safe area for text</span>
+      </div>
+
+      <div class="panel">
+        <h2>Print spec</h2>
+        <dl class="spec">
+          <dt>Trim size</dt><dd id="spec-trim"></dd>
+          <dt>With bleed</dt><dd id="spec-bleed"></dd>
+          <dt>Print file</dt><dd id="spec-px"></dd>
+          <dt>Safe area</dt><dd id="spec-safe"></dd>
+        </dl>
+        <ul class="checks" id="checks" aria-label="Print checks"></ul>
+      </div>
+
+      <div class="panel">
+        <h2>Download for print</h2>
+        <div class="export-row">
+          <button type="button" class="btn primary" id="dl-pdf">Print PDF, both sides</button>
+          <button type="button" class="btn" id="dl-front">Front PNG</button>
+          <button type="button" class="btn" id="dl-back">Back PNG</button>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="editor" aria-label="Card settings">
+      <div class="panel">
+        <h2>Your details</h2>
+        <p class="note">Details from ayomide-ajibola.vercel.app. Changes you make here are kept in this browser only.</p>
+        <div class="fields">
+          <label class="field"><span>Full name</span><input id="f-name" data-field="name" autocomplete="name" maxlength="60"></label>
+          <label class="field"><span>Job title</span><input id="f-title" data-field="title" autocomplete="organization-title" maxlength="60"></label>
+          <label class="field"><span>Company (optional)</span><input id="f-company" data-field="company" autocomplete="organization" maxlength="60"></label>
+          <label class="field"><span>Monogram (up to 3 letters)</span><input id="f-mono" data-field="mono" maxlength="3" spellcheck="false"></label>
+          <label class="field full"><span>Tagline (optional)</span><input id="f-tagline" data-field="tagline" maxlength="70"></label>
+          <label class="field"><span>Phone</span><input id="f-phone" data-field="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+          <label class="field"><span>Email</span><input id="f-email" data-field="email" type="email" autocomplete="email" spellcheck="false" maxlength="80"></label>
+          <label class="field"><span>Website</span><input id="f-website" data-field="website" inputmode="url" autocomplete="url" spellcheck="false" maxlength="80"></label>
+          <label class="field"><span>LinkedIn</span><input id="f-linkedin" data-field="linkedin" inputmode="url" spellcheck="false" maxlength="80"></label>
+          <label class="field"><span>WhatsApp link (for the QR code)</span><input id="f-whatsapp" data-field="whatsapp" inputmode="url" spellcheck="false" maxlength="80"></label>
+          <label class="field"><span>Location (optional)</span><input id="f-location" data-field="location" maxlength="60"></label>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button type="button" class="btn small" id="reset">Restore original details</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Look</h2>
+        <div class="themes" id="themes" role="radiogroup" aria-label="Card theme"></div>
+        <div class="row accent-row">
+          <label class="swatch-input" for="accent"><input type="color" id="accent"><span>Accent colour</span></label>
+          <span class="hex" id="accent-hex"></span>
+          <button type="button" class="btn small" id="accent-reset">Use theme colour</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Print settings</h2>
+        <div class="settings">
+          <div class="field">
+            <span id="size-label">Card size</span>
+            <div class="seg" role="radiogroup" aria-labelledby="size-label">
+              <label class="seg-opt"><input type="radio" name="size" value="us" id="size-us"><span>3.5 × 2 in (US)</span></label>
+              <label class="seg-opt"><input type="radio" name="size" value="iso" id="size-iso"><span>85 × 55 mm (EU)</span></label>
+            </div>
+          </div>
+          <label class="field"><span>QR code on the back opens</span>
+            <select id="qr">
+              <option value="whatsapp">My WhatsApp chat</option>
+              <option value="vcard">Save my contact (vCard)</option>
+              <option value="website">My website</option>
+              <option value="linkedin">My LinkedIn profile</option>
+              <option value="none">No QR code</option>
+            </select>
+          </label>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="rounded">Rounded corners (3.5 mm)</label>
+            <label class="check"><input type="checkbox" id="guides">Show bleed and safe area</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Taking it to the printer</h2>
+        <ul class="tips">
+          <li>Send the PDF. Each page is the card plus 3&nbsp;mm of bleed on every side, which the printer trims off.</li>
+          <li>Keep all text inside the dashed safe area. Turn on “Show bleed and safe area” to check.</li>
+          <li>Ask for 350–400&nbsp;gsm matte or silk card. Rounded corners are a die-cut option at most printers.</li>
+          <li>Screens show RGB colour and presses print CMYK, so ask for a printed proof before the full run.</li>
+          <li>Scan the QR code on screen with your phone before you print.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Physical constants (all card geometry is in millimetres) ---------- */
+  const SIZES = {
+    us: { w: 88.9, h: 50.8, name: '3.5 × 2 in' },
+    iso: { w: 85, h: 55, name: '85 × 55 mm' },
+  };
+  const BLEED = 3;          // mm added on every side for the printer
+  const SAFE = 4.5;         // mm inside the trim where text may sit
+  const PRINT_DPI = 300;
+  const PRINT_K = PRINT_DPI / 25.4;   // px per mm at 300 dpi
+  const PT = 0.3528;        // mm per typographic point
+  const QR_MM = 22;
+  const GUIDE = { bleed: 'rgba(229, 72, 77, 0.30)', trim: '#0EA5C6', safe: '#2FA36B' };
+
+  const FALLBACK = {
+    'Sora': '"Segoe UI", system-ui, sans-serif',
+    'Manrope': '"Segoe UI", system-ui, sans-serif',
+    'JetBrains Mono': 'Consolas, "Courier New", monospace',
+    'Fraunces': 'Georgia, "Times New Roman", serif',
+    'Hanken Grotesk': '"Segoe UI", Arial, sans-serif',
+    'Geist': '"Segoe UI", system-ui, sans-serif',
+  };
+
+  const THEMES = {
+    // Folio matches the hero of ayomide-ajibola.vercel.app: charcoal panel, orange accent, spiral hexagon rosette
+    folio:    { label: 'Folio',    bg: '#252725', fg: '#FFFFFF', muted: '#C9CAC5', accent: '#C67416', display: ['Hanken Grotesk', 500], body: ['Geist', 400], label: ['Geist', 500], motif: 'rosette', tile: true, markFg: '#FFFFFF' },
+    harbor:  { label: 'Harbor',   bg: '#0F2E36', fg: '#EAF3F0', muted: '#9CC0B8', accent: '#6FD3C0', display: ['Sora', 600], body: ['Sora', 400], label: ['Sora', 600], motif: 'dots', tile: true },
+    graphite: { label: 'Graphite', bg: '#1E2125', fg: '#F1EFE9', muted: '#A7A69F', accent: '#F2B441', display: ['JetBrains Mono', 700], body: ['JetBrains Mono', 400], label: ['JetBrains Mono', 500], motif: 'code', tile: true, taglinePrefix: '// ' },
+    paper:    { label: 'Paper',    bg: '#FFFFFF', fg: '#14161B', muted: '#5C6370', accent: '#2A55E5', display: ['Fraunces', 600], body: ['Manrope', 500], label: ['Manrope', 700], motif: 'initial', tile: false },
+    sage:     { label: 'Sage',     bg: '#DCE5D7', fg: '#1B3226', muted: '#4D6656', accent: '#2E6B49', display: ['Manrope', 800], body: ['Manrope', 500], label: ['Manrope', 700], motif: 'contours', tile: false },
+  };
+
+  // Details taken from ayomide-ajibola.vercel.app
+  const SAMPLE = {
+    name: 'Ayomide Ajibola', title: 'Executive Assistant', company: '', mono: 'AY',
+    tagline: 'More time for the work that matters.', location: '',
+    phone: '+234 905 360 0768', email: 'ajibolaayomidee@gmail.com', website: 'ayomide-ajibola.vercel.app', linkedin: 'linkedin.com/in/ajibolaayomidee',
+    whatsapp: 'https://wa.me/2349053600768?s=p',
+  };
+  const DEFAULT_OPTS = { theme: 'folio', accent: '', size: 'us', qr: 'whatsapp', rounded: true, guides: false, view: 'front' };
+
+  // Lucide icons (ISC licence), 24 x 24 stroke paths
+  const ICONS = {
+    phone: ['M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z'],
+    mail: ['M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M22 6l-10 7L2 6'],
+    globe: ['M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0', 'M2 12h20', 'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'],
+    linkedin: ['M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z', 'M2 9h4v12H2z', 'M2 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+    pin: ['M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z', 'M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0'],
+  };
+  const pathCache = {};
+
+  /* ---------- State ---------- */
+  const STORE_KEY = 'complimentary-card.v4';
+  // Older saves keep their detail edits; settings a later version changed go back to the new defaults.
+  const LEGACY = [['complimentary-card.v3', ['qr']], ['complimentary-card.v2', ['theme', 'accent', 'qr']]];
+  const state = Object.assign({}, SAMPLE, DEFAULT_OPTS);
+  try {
+    let saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (!saved) {
+      for (const [key, drop] of LEGACY) {
+        const old = JSON.parse(localStorage.getItem(key) || 'null');
+        if (old && typeof old === 'object') { drop.forEach(k => { delete old[k]; }); saved = old; break; }
+      }
+    }
+    if (saved && typeof saved === 'object') {
+      for (const k of Object.keys(state)) if (k in saved && typeof saved[k] === typeof state[k]) state[k] = saved[k];
+    }
+  } catch (e) { /* storage unavailable: start from the sample */ }
+  if (!THEMES[state.theme]) state.theme = 'folio';
+  if (!SIZES[state.size]) state.size = 'us';
+  if (!['front', 'back', 'both'].includes(state.view)) state.view = 'front';
+
+  let saveTimer = 0;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }, 250);
+  }
+
+  /* ---------- Colour helpers ---------- */
+  function hexToRgb(h) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(h || '');
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function lum(h) {
+    const c = hexToRgb(h); if (!c) return 0;
+    const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function contrast(a, b) { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); }
+  function palette(key) {
+    key = key || state.theme;
+    const t = THEMES[key] || THEMES.harbor;
+    const accent = key === state.theme && hexToRgb(state.accent) ? state.accent : t.accent;
+    const onAccent = contrast(accent, t.bg) >= contrast(accent, t.fg) ? t.bg : t.fg;
+    return Object.assign({}, t, { accent, onAccent });
+  }
+
+  /* ---------- Content helpers ---------- */
+  function initials(name) {
+    const w = String(name).trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return '';
+    const first = Array.from(w[0])[0] || '';
+    const last = w.length > 1 ? (Array.from(w[w.length - 1])[0] || '') : '';
+    return (first + last).toUpperCase();
+  }
+  function stripProto(v) { return String(v).trim().replace(/^https?:\/\//i, '').replace(/\/+$/, ''); }
+  function normUrl(v) { v = String(v).trim(); if (!v) return ''; return /^https?:\/\//i.test(v) ? v : 'https://' + v.replace(/^\/+/, ''); }
+  function vcard() {
+    const esc = v => String(v).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[,;]/g, m => '\\' + m);
+    const name = state.name.trim();
+    const parts = name.split(/\s+/).filter(Boolean);
+    const last = parts.length > 1 ? parts[parts.length - 1] : '';
+    const first = parts.length > 1 ? parts.slice(0, -1).join(' ') : (parts[0] || '');
+    const L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + esc(last) + ';' + esc(first) + ';;;', 'FN:' + esc(name || 'Contact')];
+    if (state.company.trim()) L.push('ORG:' + esc(state.company.trim()));
+    if (state.title.trim()) L.push('TITLE:' + esc(state.title.trim()));
+    if (state.phone.trim()) L.push('TEL;TYPE=CELL:' + state.phone.trim().replace(/[^\d+]/g, ''));
+    if (state.email.trim()) L.push('EMAIL:' + esc(state.email.trim()));
+    if (state.website.trim()) L.push('URL:' + normUrl(state.website));
+    if (state.linkedin.trim()) L.push('URL:' + normUrl(state.linkedin));
+    L.push('END:VCARD');
+    return L.join('\r\n');
+  }
+  function qrPayload() {
+    if (state.qr === 'none') return '';
+    if (state.qr === 'whatsapp') return normUrl(state.whatsapp);
+    if (state.qr === 'website') return normUrl(state.website);
+    if (state.qr === 'linkedin') return normUrl(state.linkedin);
+    return vcard();
+  }
+  const QR_CAPTION = { whatsapp: 'Scan to chat on WhatsApp', vcard: 'Scan to save contact', website: 'Scan to visit website', linkedin: 'Scan to connect' };
+
+  let qrCache = { key: null, qr: null };
+  function getQR(text, ecl) {
+    const key = ecl + '|' + text;
+    if (qrCache.key === key) return qrCache.qr;
+    let qr = null;
+    if (text && typeof window.qrcode === 'function') {
+      try {
+        if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+        qr = qrcode(0, ecl);
+        qr.addData(text);
+        qr.make();
+      } catch (e) { qr = null; }
+    }
+    qrCache = { key, qr };
+    return qr;
+  }
+
+  /* ---------- Drawing ---------- */
+  function rrect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // A small drawing kit that takes millimetre positions (trim origin) and converts to canvas pixels.
+  function kit(ctx, k, bleed, metrics) {
+    const X = v => (v + bleed) * k;
+    const fontStr = (size, f) => f[1] + ' ' + (size * k) + 'px "' + f[0] + '", ' + FALLBACK[f[0]];
+    function measure(text, size, f, track) {
+      ctx.font = fontStr(size, f);
+      if (!track) return ctx.measureText(text).width / k;
+      let w = 0; const chars = Array.from(text);
+      for (const ch of chars) w += ctx.measureText(ch).width;
+      return w / k + track * size * Math.max(0, chars.length - 1);
+    }
+    function fit(text, maxW, size, min, f, track) {
+      let s = size;
+      while (s > min && measure(text, s, f, track) > maxW) s = Math.max(min, s - 0.05);
+      return s;
+    }
+    function clip(text, maxW, size, f, track) {
+      if (measure(text, size, f, track) <= maxW) return text;
+      metrics.clipped = true;
+      const chars = Array.from(text);
+      while (chars.length > 1 && measure(chars.join('') + '…', size, f, track) > maxW) chars.pop();
+      return chars.join('').trimEnd() + '…';
+    }
+    function text(str, x, y, size, f, color, o) {
+      o = o || {};
+      if (!str) return 0;
+      const track = o.track || 0;
+      if (o.record !== false) metrics.minPt = Math.min(metrics.minPt, size / PT);
+      const w = measure(str, size, f, track);
+      const x0 = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
+      ctx.font = fontStr(size, f);
+      ctx.fillStyle = color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      if (!track) { ctx.fillText(str, X(x0), X(y)); return w; }
+      let cx = X(x0);
+      for (const ch of Array.from(str)) { ctx.fillText(ch, cx, X(y)); cx += ctx.measureText(ch).width + track * size * k; }
+      return w;
+    }
+    return { X, k, fontStr, measure, fit, clip, text };
+  }
+
+  function drawIcon(ctx, D, name, x, y, size, color) {
+    const paths = pathCache[name] || (pathCache[name] = ICONS[name].map(d => new Path2D(d)));
+    ctx.save();
+    ctx.translate(D.X(x), D.X(y));
+    const sc = size * D.k / 24;
+    ctx.scale(sc, sc);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const p of paths) ctx.stroke(p);
+    ctx.restore();
+  }
+
+  // The portfolio hero's "spiral rosette": 42 nested rounded hexagons, each 8/800 smaller and turned 5° from the last.
+  function drawRosette(ctx, cx, cy, sizePx, rotDeg, lineW, color) {
+    const sc = sizePx / 800;
+    ctx.strokeStyle = color; ctx.lineWidth = lineW; ctx.lineJoin = 'round';
+    for (let i = 0; i < 42; i++) {
+      const R = (336 - 8 * i) / 0.8660254 * sc;
+      if (R <= 0) break;
+      const a0 = (rotDeg + 210 - 5 * i - 90) * Math.PI / 180;
+      const pts = [];
+      for (let j = 0; j < 6; j++) { const a = a0 + j * Math.PI / 3; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+      const r = 0.133 * R;
+      ctx.beginPath();
+      ctx.moveTo((pts[5][0] + pts[0][0]) / 2, (pts[5][1] + pts[0][1]) / 2);
+      for (let j = 0; j < 6; j++) { const p1 = pts[j], p2 = pts[(j + 1) % 6]; ctx.arcTo(p1[0], p1[1], p2[0], p2[1], r); }
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+
+  function drawMotif(ctx, D, s, p, ini) {
+    const { w, h } = s;
+    ctx.save();
+    if (p.motif === 'rosette') {
+      // Same placement as the site: 72% of the width, pushed 8% past the right edge and 20% above the top, turned 18°.
+      const W = ctx.canvas.width, H = ctx.canvas.height;
+      const layer = document.createElement('canvas');
+      layer.width = W; layer.height = H;
+      const l = layer.getContext('2d');
+      const size = w * 0.72, rot = 18;
+      const cx = D.X(w * 1.08 - size / 2), cy = D.X(-h * 0.2 + size / 2), sp = size * D.k;
+      drawRosette(l, cx, cy, sp, rot, Math.max(0.15 * D.k, 0.75), p.accent);
+      l.globalCompositeOperation = 'destination-in';
+      // Fade toward the rosette's own bottom (site mask: solid to 58%, gone by 94%)
+      l.save(); l.translate(cx, cy); l.rotate(rot * Math.PI / 180);
+      let g = l.createLinearGradient(0, -sp / 2, 0, sp / 2);
+      g.addColorStop(0, '#000'); g.addColorStop(0.58, '#000'); g.addColorStop(0.94, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      l.fillStyle = g; l.fillRect(-sp, -sp, sp * 2, sp * 2);
+      l.restore();
+      // Fade in from the left (site mask: clear to 43% of the width, solid from 65%)
+      g = l.createLinearGradient(D.X(w * 0.43), 0, D.X(w * 0.65), 0);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
+      l.fillStyle = g; l.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 0.36;
+      ctx.drawImage(layer, 0, 0);
+      // The hero's bottom shade
+      ctx.globalAlpha = 1;
+      g = ctx.createLinearGradient(0, D.X(h), 0, D.X(0));
+      g.addColorStop(0, 'rgba(21, 25, 20, 0.9)'); g.addColorStop(0.5, 'rgba(21, 25, 20, 0.15)'); g.addColorStop(1, 'rgba(21, 25, 20, 0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    } else if (p.motif === 'dots') {
+      ctx.fillStyle = p.accent;
+      const step = 2.4, reach = w * 0.62;
+      for (let x = w + BLEED; x >= w * 0.36; x -= step) {
+        for (let y = h + BLEED; y >= -BLEED; y -= step) {
+          const d = Math.hypot(w - x, h - y) / reach;
+          const a = Math.pow(Math.max(0, 1 - d), 1.5) * 0.7;
+          if (a < 0.03) continue;
+          ctx.globalAlpha = a;
+          ctx.beginPath(); ctx.arc(D.X(x), D.X(y), 0.32 * D.k, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    } else if (p.motif === 'code') {
+      ctx.globalAlpha = 0.15;
+      D.text('</>', w + 1.5, h * 0.64, h * 0.56, p.display, p.accent, { align: 'right', record: false });
+    } else if (p.motif === 'initial' && ini) {
+      const size = h * 1.25;
+      ctx.font = D.fontStr(size, p.display);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+      ctx.globalAlpha = 0.07; ctx.fillStyle = p.accent;
+      ctx.fillText(ini[0], D.X(w + h * 0.06), D.X(h + h * 0.2));
+      ctx.globalAlpha = 0.9; ctx.strokeStyle = p.accent; ctx.lineWidth = 0.22 * D.k;
+      ctx.strokeText(ini[0], D.X(w + h * 0.06), D.X(h + h * 0.2));
+    } else if (p.motif === 'contours') {
+      ctx.strokeStyle = p.accent; ctx.lineWidth = 0.2 * D.k;
+      const cx = w + 3, cy = h + 5, maxR = w * 0.66;
+      for (let r = 5; r < maxR; r += 2.3) {
+        ctx.globalAlpha = 0.06 + 0.34 * (1 - r / maxR);
+        ctx.beginPath(); ctx.arc(D.X(cx), D.X(cy), r * D.k, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawFront(ctx, D, s, p) {
+    const { w, h } = s, M = SAFE;
+    const ini = (state.mono.trim() || initials(state.name)).toUpperCase();
+    drawMotif(ctx, D, s, p, ini);
+
+    // Monogram mark and company, top left
+    const bm = 9.5;
+    let labelX = M;
+    if (ini) {
+      rrect(ctx, D.X(M), D.X(M), bm * D.k, bm * D.k, bm * 0.24 * D.k);
+      ctx.fillStyle = p.markBg || p.accent; ctx.fill();
+      const size = ini.length > 2 ? bm * 0.3 : ini.length > 1 ? bm * 0.4 : bm * 0.5;
+      D.text(ini, M + bm / 2, M + bm / 2 + size * 0.36, size, p.display, p.markFg || p.onAccent, { align: 'center', record: false });
+      labelX = M + bm + 3;
+    }
+    const company = state.company.trim().toUpperCase();
+    if (company) {
+      const track = 0.14, maxW = w - labelX - M;
+      const size = D.fit(company, maxW, 2.35, 1.95, p.label, track);
+      const y = ini ? M + bm / 2 + size * 0.36 : M + size * 0.72 + 0.4;
+      D.text(D.clip(company, maxW, size, p.label, track), labelX, y, size, p.label, p.fg, { track });
+    }
+
+    // Name, title and tagline, stacked up from the bottom safe line
+    const maxW = w - 2 * M;
+    let y = h - M - 0.5;
+    const tag = state.tagline.trim();
+    if (tag) {
+      const t = (p.taglinePrefix || '') + tag;
+      const size = D.fit(t, maxW, 2.25, 1.95, p.body);
+      D.text(D.clip(t, maxW, size, p.body), M, y, size, p.body, p.muted);
+      y -= size * 0.72 + 1.8;
+    }
+    const title = state.title.trim();
+    if (title) {
+      const size = D.fit(title, maxW, 2.9, 2.2, p.label);
+      D.text(D.clip(title, maxW, size, p.label), M, y, size, p.label, p.accent);
+      y -= size * 0.72 + 2.6;
+    }
+    const name = state.name.trim();
+    if (name) {
+      const size = D.fit(name, maxW, 5.6, 3.8, p.display);
+      D.text(D.clip(name, maxW, size, p.display), M, y, size, p.display, p.fg);
+    }
+  }
+
+  function drawBack(ctx, D, s, p, metrics) {
+    const { w, h } = s, M = SAFE;
+    let rightEdge = w - M;
+
+    const payload = qrPayload();
+    if (payload) {
+      const pad = 1.8, tile = QR_MM + pad * 2, capSize = 2.15, capGap = 2.0;
+      const blockH = tile + capGap + capSize * 0.72;
+      const tx = w - M - tile, ty = (h - blockH) / 2;
+      if (p.tile) {
+        rrect(ctx, D.X(tx), D.X(ty), tile * D.k, tile * D.k, 1.6 * D.k);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      }
+      const qr = getQR(payload, state.qr === 'vcard' ? 'L' : 'M');
+      const qx = tx + pad, qy = ty + pad, dark = p.tile ? '#111418' : p.fg;
+      if (qr) {
+        const n = qr.getModuleCount();
+        const x0 = Math.round(D.X(qx)), y0 = Math.round(D.X(qy)), sp = QR_MM * D.k;
+        const edge = i => Math.round(i * sp / n);
+        ctx.fillStyle = dark;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+          if (qr.isDark(r, c)) { const a = edge(c), b = edge(r); ctx.fillRect(x0 + a, y0 + b, edge(c + 1) - a, edge(r + 1) - b); }
+        }
+        metrics.qrMm = QR_MM; metrics.qrModules = n;
+      } else {
+        metrics.qrFailed = true;
+        ctx.save();
+        ctx.setLineDash([1 * D.k, 0.8 * D.k]); ctx.lineWidth = 0.2 * D.k; ctx.strokeStyle = dark;
+        ctx.strokeRect(D.X(qx), D.X(qy), QR_MM * D.k, QR_MM * D.k);
+        ctx.restore();
+        D.text('QR unavailable', qx + QR_MM / 2, qy + QR_MM / 2 + 0.7, 2, p.body, dark, { align: 'center', record: false });
+      }
+      const cap = QR_CAPTION[state.qr] || '';
+      const cs = D.fit(cap, tile + 2, capSize, 1.95, p.body);
+      D.text(D.clip(cap, tile + 2, cs, p.body), tx + tile / 2, ty + tile + capGap + cs * 0.72, cs, p.body, p.muted, { align: 'center' });
+      rightEdge = tx - 3.5;
+    }
+
+    const rows = [
+      ['phone', state.phone], ['mail', state.email], ['globe', stripProto(state.website)],
+      ['linkedin', stripProto(state.linkedin)], ['pin', state.location],
+    ].map(r => [r[0], String(r[1] || '').trim()]).filter(r => r[1]);
+    if (!rows.length) return;
+    const icon = 2.7, gap = 1.9, textX = M + icon + gap, maxW = rightEdge - textX;
+    let size = 2.5;
+    for (const r of rows) size = Math.min(size, D.fit(r[1], maxW, 2.5, 1.95, p.body));
+    const pitch = Math.max(4.4, size * 2.05);
+    const blockH = (rows.length - 1) * pitch + size * 0.72;
+    let y = (h - blockH) / 2 + size * 0.72;
+    for (const r of rows) {
+      drawIcon(ctx, D, r[0], M, y - size * 0.36 - icon / 2, icon, p.accent);
+      D.text(D.clip(r[1], maxW, size, p.body), textX, y, size, p.body, p.fg);
+      y += pitch;
+    }
+  }
+
+  function drawGuides(ctx, D, s, dpr) {
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.rect(D.X(0), D.X(0), s.w * D.k, s.h * D.k);
+    ctx.fillStyle = GUIDE.bleed; ctx.fill('evenodd');
+    const lw = Math.max(1, Math.round(dpr));
+    ctx.lineWidth = lw; ctx.strokeStyle = GUIDE.trim;
+    ctx.strokeRect(D.X(0), D.X(0), s.w * D.k, s.h * D.k);
+    ctx.setLineDash([4 * lw, 3 * lw]); ctx.strokeStyle = GUIDE.safe;
+    ctx.strokeRect(D.X(SAFE), D.X(SAFE), (s.w - 2 * SAFE) * D.k, (s.h - 2 * SAFE) * D.k);
+    ctx.restore();
+  }
+
+  // Renders one side to a canvas. k = canvas px per mm. Returns print metrics.
+  function render(canvas, side, opts) {
+    const s = SIZES[state.size], p = palette(opts.theme);
+    const bleed = opts.bleed || 0;
+    canvas.width = Math.max(1, Math.round((s.w + 2 * bleed) * opts.k));
+    canvas.height = Math.max(1, Math.round((s.h + 2 * bleed) * opts.k));
+    const ctx = canvas.getContext('2d');
+    const metrics = { minPt: Infinity, clipped: false, qrMm: 0, qrModules: 0, qrFailed: false };
+    const D = kit(ctx, opts.k, bleed, metrics);
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (side === 'front') drawFront(ctx, D, s, p); else drawBack(ctx, D, s, p, metrics);
+    if (opts.guides && bleed > 0) drawGuides(ctx, D, s, opts.dpr || 1);
+    return metrics;
+  }
+
+  /* ---------- Page wiring ---------- */
+  const $ = id => document.getElementById(id);
+  const els = {
+    stage: $('stage'), flipper: $('flipper'), cFront: $('c-front'), cBack: $('c-back'), legend: $('legend'),
+    themes: $('themes'), accent: $('accent'), accentHex: $('accent-hex'), checks: $('checks'), status: $('status'),
+    specTrim: $('spec-trim'), specBleed: $('spec-bleed'), specPx: $('spec-px'), specSafe: $('spec-safe'),
+    qr: $('qr'), rounded: $('rounded'), guides: $('guides'), flipBtn: $('flip-btn'), reset: $('reset'),
+    dlPdf: $('dl-pdf'), dlFront: $('dl-front'), dlBack: $('dl-back'),
+  };
+  const viewBtns = Array.from(document.querySelectorAll('[data-view]'));
+  const exportBtns = [els.dlPdf, els.dlFront, els.dlBack];
+  const miniCanvases = {};
+
+  const fmt = v => String(Math.round(v * 10) / 10);
+
+  function updateSpec(m) {
+    const s = SIZES[state.size];
+    const fw = s.w + 2 * BLEED, fh = s.h + 2 * BLEED;
+    els.specTrim.textContent = fmt(s.w) + ' × ' + fmt(s.h) + ' mm (' + s.name + ')';
+    els.specBleed.textContent = fmt(fw) + ' × ' + fmt(fh) + ' mm, ' + BLEED + ' mm each side';
+    els.specPx.textContent = Math.round(fw * PRINT_K) + ' × ' + Math.round(fh * PRINT_K) + ' px at ' + PRINT_DPI + ' dpi';
+    els.specSafe.textContent = SAFE + ' mm inside the trim';
+
+    const p = palette();
+    const items = [];
+    if (isFinite(m.minPt)) items.push(m.minPt >= 6 ? ['good', 'Smallest text ' + m.minPt.toFixed(1) + ' pt'] : ['warn', 'Smallest text ' + m.minPt.toFixed(1) + ' pt. Aim for 6 pt or more']);
+    items.push(m.clipped ? ['warn', 'Some text is cut short. Shorten it'] : ['good', 'All text fits the safe area']);
+    if (state.qr === 'none') items.push(['info', 'No QR code']);
+    else if (!qrPayload()) items.push(['warn', 'QR has nothing to open. Fill in that field']);
+    else if (typeof window.qrcode !== 'function') items.push(['warn', 'QR code tool did not load']);
+    else if (m.qrFailed) items.push(['warn', 'Too much text for the QR code']);
+    else if (m.qrMm) {
+      const mod = m.qrMm / m.qrModules;
+      items.push(mod >= 0.3 ? ['good', 'QR ' + m.qrMm + ' mm, ' + mod.toFixed(2) + ' mm modules'] : ['warn', 'QR is dense (' + mod.toFixed(2) + ' mm modules). Link it to your website instead']);
+    }
+    const cr = contrast(p.accent, p.bg);
+    items.push(cr >= 3 ? ['good', 'Accent contrast ' + cr.toFixed(1) + ':1'] : ['warn', 'Accent contrast ' + cr.toFixed(1) + ':1. Pick a stronger accent']);
+    els.checks.replaceChildren(...items.map(([c, t]) => { const li = document.createElement('li'); li.className = c; li.textContent = t; return li; }));
+  }
+
+  function layoutAndRender() {
+    const s = SIZES[state.size];
+    const bleed = state.guides ? BLEED : 0;
+    const wmm = s.w + 2 * bleed, hmm = s.h + 2 * bleed;
+    const inner = els.stage.clientWidth - 32;
+    const cssW = Math.max(180, Math.min(inner - (inner > 440 ? 48 : 4), 560));
+    const mm = cssW / wmm;
+    const cssH = hmm * mm;
+    const st = els.stage.style;
+    st.setProperty('--cw', cssW + 'px');
+    st.setProperty('--ch', cssH + 'px');
+    st.setProperty('--mm', mm + 'px');
+    st.setProperty('--radius', (state.rounded && !state.guides ? 3.5 * mm : 0.5) + 'px');
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const k = mm * dpr;
+    const mf = render(els.cFront, 'front', { k, bleed, guides: state.guides, dpr });
+    const mb = render(els.cBack, 'back', { k, bleed, guides: state.guides, dpr });
+    const merged = {
+      minPt: Math.min(mf.minPt, mb.minPt), clipped: mf.clipped || mb.clipped,
+      qrMm: mb.qrMm, qrModules: mb.qrModules, qrFailed: mb.qrFailed,
+    };
+    updateSpec(merged);
+
+    for (const key of Object.keys(miniCanvases)) {
+      const cv = miniCanvases[key];
+      const cw = cv.clientWidth || 100;
+      render(cv, 'front', { k: (cw / s.w) * dpr, bleed: 0, guides: false, dpr, theme: key });
+    }
+
+    els.legend.hidden = !state.guides;
+    const bits = [state.name, state.title, state.company].map(v => v.trim()).filter(Boolean).join(', ');
+    els.cFront.setAttribute('aria-label', 'Card front' + (bits ? ': ' + bits : ''));
+    const contacts = [state.phone, state.email, stripProto(state.website), stripProto(state.linkedin), state.location].map(v => String(v).trim()).filter(Boolean).join(', ');
+    els.cBack.setAttribute('aria-label', 'Card back' + (contacts ? ': ' + contacts : '') + (qrPayload() ? ', with a QR code' : ''));
+  }
+
+  let raf = 0;
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; layoutAndRender(); });
+  }
+
+  const FONT_SPECS = Array.from(new Set(Object.values(THEMES).flatMap(t => [t.display, t.body, t.label]).map(f => f[1] + ' 16px "' + f[0] + '"')));
+  let fontsReady = null;
+  function ensureFonts() {
+    if (!fontsReady) {
+      fontsReady = (document.fonts && document.fonts.load)
+        ? Promise.race([
+            Promise.all(FONT_SPECS.map(spec => document.fonts.load(spec).catch(() => null))),
+            new Promise(r => setTimeout(r, 3000)),
+          ])
+        : Promise.resolve();
+    }
+    return fontsReady;
+  }
+
+  /* View and flip */
+  function setView(v) {
+    state.view = v;
+    const both = v === 'both';
+    els.stage.classList.toggle('both', both);
+    els.flipper.classList.toggle('flipped', v === 'back');
+    viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    els.flipBtn.disabled = both;
+    if (both) { els.flipper.removeAttribute('role'); els.flipper.removeAttribute('tabindex'); els.flipper.removeAttribute('aria-label'); }
+    else { els.flipper.setAttribute('role', 'button'); els.flipper.setAttribute('tabindex', '0'); els.flipper.setAttribute('aria-label', v === 'front' ? 'Flip card to the back' : 'Flip card to the front'); }
+    persist();
+    schedule();
+  }
+  function flip() { if (state.view !== 'both') setView(state.view === 'front' ? 'back' : 'front'); }
+  viewBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  els.flipBtn.addEventListener('click', flip);
+  els.flipper.addEventListener('click', flip);
+  els.flipper.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+
+  /* Detail fields */
+  const fieldInputs = Array.from(document.querySelectorAll('[data-field]'));
+  function syncFields() { fieldInputs.forEach(inp => { inp.value = state[inp.dataset.field] || ''; }); }
+  fieldInputs.forEach(inp => inp.addEventListener('input', () => { state[inp.dataset.field] = inp.value; persist(); schedule(); }));
+
+  let resetArmed = 0;
+  els.reset.addEventListener('click', () => {
+    if (!resetArmed) {
+      els.reset.textContent = 'Click again to undo your changes';
+      els.reset.classList.add('confirm');
+      resetArmed = setTimeout(() => { resetArmed = 0; els.reset.textContent = 'Restore original details'; els.reset.classList.remove('confirm'); }, 3500);
+      return;
+    }
+    clearTimeout(resetArmed); resetArmed = 0;
+    els.reset.textContent = 'Restore original details'; els.reset.classList.remove('confirm');
+    Object.assign(state, SAMPLE);
+    syncFields(); persist(); schedule();
+  });
+
+  /* Themes and accent */
+  for (const key of Object.keys(THEMES)) {
+    const t = THEMES[key];
+    const wrap = document.createElement('div'); wrap.className = 'theme-opt';
+    const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'theme'; inp.id = 'theme-' + key; inp.value = key; inp.checked = state.theme === key;
+    const lab = document.createElement('label'); lab.htmlFor = inp.id;
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
+    const sp = document.createElement('span'); sp.textContent = t.label;
+    lab.append(cv, sp); wrap.append(inp, lab); els.themes.append(wrap);
+    miniCanvases[key] = cv;
+    inp.addEventListener('change', () => { if (inp.checked) { state.theme = key; state.accent = ''; syncAccent(); persist(); schedule(); } });
+  }
+  function syncAccent() { const a = palette().accent; els.accent.value = a.toLowerCase(); els.accentHex.textContent = a.toUpperCase(); }
+  els.accent.addEventListener('input', () => { state.accent = els.accent.value; els.accentHex.textContent = els.accent.value.toUpperCase(); persist(); schedule(); });
+  $('accent-reset').addEventListener('click', () => { state.accent = ''; syncAccent(); persist(); schedule(); });
+
+  /* Print settings */
+  document.querySelectorAll('input[name="size"]').forEach(r => {
+    r.checked = r.value === state.size;
+    r.addEventListener('change', () => { if (r.checked) { state.size = r.value; persist(); schedule(); } });
+  });
+  els.qr.value = state.qr;
+  els.qr.addEventListener('change', () => { state.qr = els.qr.value; persist(); schedule(); });
+  els.rounded.checked = state.rounded;
+  els.rounded.addEventListener('change', () => { state.rounded = els.rounded.checked; persist(); schedule(); });
+  els.guides.checked = state.guides;
+  els.guides.addEventListener('change', () => { state.guides = els.guides.checked; persist(); schedule(); });
+
+  /* ---------- Export ---------- */
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let i = 0; i < 8; i++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  // Writes a pHYs chunk so image editors and printers read the PNG as 300 dpi.
+  function withDpi(buf, dpi) {
+    const src = new Uint8Array(buf);
+    const head = String.fromCharCode.apply(null, src.subarray(0, Math.min(src.length, 200)));
+    if (head.indexOf('pHYs') !== -1 || src.length < 33) return src;
+    const ppm = Math.round(dpi / 0.0254);
+    const chunk = new Uint8Array(21); const dv = new DataView(chunk.buffer);
+    dv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4);
+    dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
+    dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+    const out = new Uint8Array(src.length + 21);
+    out.set(src.subarray(0, 33)); out.set(chunk, 33); out.set(src.subarray(33), 54);
+    return out;
+  }
+
+  let downloadsP = null;
+  function getDownloads() {
+    if (!window.claude || typeof window.claude.use !== 'function') return Promise.resolve('local');
+    if (!downloadsP) downloadsP = Promise.resolve(window.claude.use('downloads')).catch(() => null);
+    return downloadsP;
+  }
+  async function saveFile(filename, blob) {
+    const dl = await getDownloads();
+    if (dl === 'local') {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      return 'saved';
+    }
+    if (!dl) throw { code: 'unavailable' };
+    const res = await dl.save({ filename, data: blob });
+    return res && res.status;
+  }
+  function errorText(e) {
+    const code = e && e.code;
+    if (code === 'declined') return 'Save cancelled.';
+    if (code === 'rate_limited') return 'Another save is waiting for your answer. Try again in a moment.';
+    if (code === 'host_unavailable') return 'This app can’t save files. Open the card in a browser to download it.';
+    if (code === 'nopdf') return 'The PDF tool didn’t load. Download the two PNGs instead.';
+    if (code === 'unavailable' || code === 'not_granted' || code === 'capability_disabled') return 'Downloads aren’t available in this view. Open the card on claude.ai to save print files.';
+    return 'Couldn’t create the file. Try again.';
+  }
+  function slug() {
+    const base = state.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return (base || 'my') + '-card';
+  }
+  async function printCanvas(side) {
+    await ensureFonts();
+    const c = document.createElement('canvas');
+    render(c, side, { k: PRINT_K, bleed: BLEED, guides: false, dpr: 1 });
+    return c;
+  }
+  function toBlob(c) { return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('toBlob'))), 'image/png')); }
+
+  async function exportPng(side) {
+    const c = await printCanvas(side);
+    const raw = await toBlob(c);
+    const bytes = withDpi(await raw.arrayBuffer(), PRINT_DPI);
+    return saveFile(slug() + '-' + side + '-300dpi.png', new Blob([bytes], { type: 'image/png' }));
+  }
+  async function exportPdf() {
+    if (!window.jspdf || !window.jspdf.jsPDF) throw { code: 'nopdf' };
+    const s = SIZES[state.size];
+    const W = s.w + 2 * BLEED, H = s.h + 2 * BLEED;
+    const front = await printCanvas('front'), back = await printCanvas('back');
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: [W, H], compress: true });
+    doc.setProperties({ title: (state.name.trim() || 'Complimentary') + ' card, print file', creator: 'Complimentary Card Studio' });
+    doc.addImage(front.toDataURL('image/png'), 'PNG', 0, 0, W, H, 'front', 'FAST');
+    doc.addPage([W, H], 'landscape');
+    doc.addImage(back.toDataURL('image/png'), 'PNG', 0, 0, W, H, 'back', 'FAST');
+    const buf = doc.output('arraybuffer');
+    return saveFile(slug() + '-print.pdf', new Blob([buf], { type: 'application/pdf' }));
+  }
+
+  let busy = false;
+  async function runExport(label, job) {
+    if (busy) return;
+    busy = true;
+    exportBtns.forEach(b => { b.disabled = true; });
+    els.status.textContent = 'Preparing ' + label + '…';
+    try {
+      await job();
+      els.status.textContent = 'Saved ' + label + '.';
+    } catch (e) {
+      els.status.textContent = errorText(e);
+    } finally {
+      busy = false;
+      exportBtns.forEach(b => { b.disabled = false; });
+    }
+  }
+  els.dlPdf.addEventListener('click', () => runExport('the print PDF', exportPdf));
+  els.dlFront.addEventListener('click', () => runExport('the front PNG', () => exportPng('front')));
+  els.dlBack.addEventListener('click', () => runExport('the back PNG', () => exportPng('back')));
+
+  getDownloads().then(dl => {
+    if (dl === null) {
+      exportBtns.forEach(b => { b.disabled = true; });
+      els.status.textContent = errorText({ code: 'unavailable' });
+    }
+  });
+
+  /* ---------- Start ---------- */
+  syncFields();
+  syncAccent();
+  setView(state.view);
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.querySelector('.layout'));
+  else window.addEventListener('resize', schedule);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', schedule);
+  ensureFonts().then(schedule);
+})();
+</script>
+</body>
+</html>
